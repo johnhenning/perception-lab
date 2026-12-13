@@ -20,3 +20,44 @@ uv build --wheel
 Import `perception_lab` from Python 3.12. See [the executable examples](tests/test_baseline.py).
 The [integration project](https://github.com/johnhenning/robotics-lab) coordinates
 the stack. Keep the package usable without sibling checkouts. Research use only.
+
+## Planar segmentation and tracking
+
+Pass one sweep in beam order, with X forward and Y left. Supply the sensor
+pose **at acquisition** in a fixed frame, in metres and yaw radians. Create
+a separate tracker per sensor stream and restart after frame resets.
+
+```python
+from perception_lab import ScanTracker
+
+tracker = ScanTracker()
+tracker.update(0, [(3, -0.1), (3, 0), (3, 0.1)])
+tracks = tracker.update(
+    100_000_000, [(2, -0.1), (2, 0), (2, 0.1)], pose=(1, 0, 0), now_ns=105_000_000
+)
+assert tracks[0].position == (3, 0)
+assert tracks[0].velocity == (0, 0)
+```
+
+- Segmenter splits on gaps above 0.35 m or 1.4 times the chord between
+  beams at the nearer range plus 0.02 m. This reduces mergers across
+  depth edges. It requires three hits and rejects groups with world-axis
+  bounding box diagonal over 1.5 m. Parameters are configurable.
+- Each track describes the **visible returns**. Position is the bounding
+  box midpoint. Radius covers those hits. Velocity is unknown on first
+  sighting. The first difference in m/s initializes an exponential filter
+  with a 0.15 s time constant. Set velocity_tau_s to zero for raw estimates.
+  Smoothing reduces sampling noise but delays response to acceleration.
+- The default 0.5 m gate compares detections to constant-velocity
+  predictions. Greedy matches are one-to-one. Empty scans yield no
+  observations. States expire after 500 ms of acquisition time. Supply
+  now_ns in the same clock to also reject future or expired scans.
+  For prediction, accumulate (track.stamp_ns, track.position) by track_id.
+- Partial surfaces can move when visibility changes. Wall fragments may
+  be tracked, and crossing objects can swap IDs. Missing detections do
+  not certify free space. Use the full scan for clearance checks.
+
+Tests include deterministic ray intersections for two corridor layouts,
+sensor translation and rotation, temporary occlusion, expiration and
+invalid data. They exercise geometric behavior under known poses.
+Real-sensor accuracy and safe operation remain untested.
