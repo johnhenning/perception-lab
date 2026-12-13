@@ -3,6 +3,10 @@
 from collections.abc import Iterable
 from math import isfinite
 
+from .tracking import Cluster, ScanTracker, Segmenter, Track
+
+__all__ = ["Cluster", "ScanTracker", "Segmenter", "Track", "clearance"]
+
 
 def clearance(points: Iterable[tuple[float, float]], half_width: float) -> float | None:
     if not isfinite(half_width) or half_width <= 0:
