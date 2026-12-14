@@ -29,3 +29,15 @@ python-version = "3.14"
 
 [project.scripts]
 perception-lab = "perception_lab.methods:main"
+
+[tool.setuptools.data-files]
+"include/perception_lab" = ["include/perception_lab/*.hpp"]
+
+[tool.uv]
+cache-keys = [
+    {file = "pyproject.toml"},
+    {file = "setup.py"},
+    {file = "MANIFEST.in"},
+    {file = "src/*.cpp"},
+    {file = "include/perception_lab/*.hpp"},
+]

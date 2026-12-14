@@ -149,6 +149,9 @@ Native timestamps are signed 64-bit integer nanoseconds. The native grid
 accepts point iterables and copies contiguous double XY buffers directly.
 For a standalone build use the [headers](include/perception_lab) and
 [smoke test](tests/cpp/planar.cpp).
+Wheel installs place the headers under the environment's `include/perception_lab`
+directory. With a wheel installed in an activated environment, replace
+`-Iinclude` below with `-I"$VIRTUAL_ENV/include"`.
 
 ```sh
 c++ -std=c++20 -ffp-contract=off -Iinclude tests/cpp/planar.cpp -o /tmp/perception-planar
