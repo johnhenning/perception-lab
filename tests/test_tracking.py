@@ -127,3 +127,18 @@ def test_invalid_config() -> None:
         ScanTracker(gate_m=float("inf"))
     with pytest.raises(ValueError):
         ScanTracker(ttl_ns=-1)
+
+
+def test_segmenter_injection_and_legacy_imports() -> None:
+    from perception_lab import Cluster, tracking
+    from perception_lab.segmentation import Cluster as ScanCluster
+    from perception_lab.segmentation import Segmenter as ScanSegmenter
+
+    assert Cluster is ScanCluster is tracking.Cluster
+    assert Segmenter is ScanSegmenter is tracking.Segmenter
+    hits = [(1.0, 0.0), (1.1, 0.01), (1.0, 0.02)]
+    assert not ScanTracker().update(0, hits)
+    tracker = ScanTracker(segmenter=ScanSegmenter(noise_m=0.13))
+    (track,) = tracker.update(0, hits)
+    assert track.position == pytest.approx((1.05, 0.01))
+    assert track.hits == len(hits)

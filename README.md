@@ -2,7 +2,15 @@
 
 Scene perception, geometry and object tracking.
 
-## Initial scope
+## Package layout
+
+The package root re-exports the planar API. Use `perception_lab.planar` for
+point and pose types and clearance, `perception_lab.segmentation` for single-scan
+clusters, `perception_lab.tracking` for temporal association and
+`perception_lab.occupancy` for mapping. The optional `perception_lab.rgbd`
+module owns registered colour and depth projection.
+
+## Forward clearance
 
 Measure nearest forward clearance inside a corridor of a given half-width. Supply obstacle points in sensor coordinates, metres, X forward and Y left. Missing returns yield unknown clearance. This baseline assumes a prefiltered planar scan.
 
