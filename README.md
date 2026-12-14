@@ -108,3 +108,28 @@ and Z forward. Transform to the desired world or robot frame before fusion.
 indices. Sampling starts at (0, 0) before masking. Nonfinite, nonpositive
 and out-of-range values produce no points. A fully invalid frame yields
 empty arrays. This is single-frame geometry without pose estimation.
+
+## Compare scan segmentation
+
+```sh
+uv run --locked perception-lab methods
+uv run --locked perception-lab run --method calibrated --seed 41
+uv run --locked perception-lab compare --methods fixed-gap standard calibrated --seed 41
+uv run --locked perception-lab benchmark --seed 41
+```
+
+The synthetic fixture generates two 40 cm faces side by side with a first
+depth of 2–4 m and a second face 0–70 cm farther away. The lateral gap varies from 10 to 50 cm. Each face contributes 17
+ordered samples before dropout. Only the evaluator receives face centres.
+The fixed-gap baseline splits at 0.35 m. Standard segmentation additionally
+uses the ray chord. Calibrated segmentation replaces the 2 cm noise allowance
+with the larger of 2 cm and three standard deviations of adjacent X errors.
+The 0.35 m hard gap applies to all three.
+
+Use a JSON object with `--config FILE` to change `sweeps` (1–10000, default
+200), X-axis Gaussian deviation `noise_m` (0–1, default 0.03) or independent
+`dropout` (0–1, default 0.25). The seed pairs all sweeps. Each true centre
+matches at most one detection within 18 cm. An absent detection costs 18 cm
+in the capped error. Extra clusters reduce precision, defined as zero with
+no detections. Exact pairs require two matches and no extra detections.
+These synthetic scores measure segmentation alone.
