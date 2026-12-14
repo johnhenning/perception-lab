@@ -85,3 +85,29 @@ multiplies previous log odds by decay, then applies at most one update per cell
 Decay is per scan, so use consistent sampling intervals. This inverse sensor
 model uses fixed weights and ignores pose uncertainty. Its probabilities are
 heuristic, and moving objects may leave temporary traces.
+
+## Registered RGB-D point clouds
+
+Install the optional NumPy dependency with `uv sync --locked --extra rgbd`.
+Standalone scan tracking and occupancy mapping do not require it.
+
+```python
+from perception_lab.rgbd import Intrinsics, backproject
+
+camera = Intrinsics(fx=517.3, fy=516.5, cx=318.6, cy=255.3)
+cloud = backproject(depth, rgb, camera, units_per_meter=5000, stride=8, max_depth_m=5)
+```
+
+Supply registered numeric H×W optical depth and H×W×3 uint8 RGB.
+The example uses Freiburg 1 pinhole parameters and the
+[TUM RGB-D](https://cvg.cit.tum.de/data/datasets/rgbd-dataset) PNG scale.
+For metre inputs leave `units_per_meter` at 1. Pair frames by acquisition
+time and retain those timestamps separately. Rectify images beforehand
+if lens distortion matters.
+
+`cloud.xyz` contains float32 camera points in metres with X right, Y down
+and Z forward. Transform to the desired world or robot frame before fusion.
+`cloud.rgb` and `cloud.uv` give matching colors and original (column, row)
+indices. Sampling starts at (0, 0) before masking. Nonfinite, nonpositive
+and out-of-range values produce no points. A fully invalid frame yields
+empty arrays. This is single-frame geometry without pose estimation.
