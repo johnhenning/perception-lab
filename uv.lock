@@ -62,6 +62,9 @@ wheels = [
 name = "perception-lab"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "robolab-methods" },
+]
 
 [package.optional-dependencies]
 rgbd = [
@@ -77,7 +80,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "numpy", marker = "extra == 'rgbd'", specifier = ">=1.26,<3" }]
+requires-dist = [
+    { name = "numpy", marker = "extra == 'rgbd'", specifier = ">=1.26,<3" },
+    { name = "robolab-methods", git = "https://github.com/johnhenning/robotics-core.git?subdirectory=methods&rev=f896371374e541a0773c1a7c9e1d1441df443a6a" },
+]
 provides-extras = ["rgbd"]
 
 [package.metadata.requires-dev]
@@ -141,6 +147,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedea
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl", hash = "sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588", size = 411776, upload-time = "2026-10-27T21:30:19.131Z" },
 ]
+
+[[package]]
+name = "robolab-methods"
+version = "0.1.0"
+source = { git = "https://github.com/johnhenning/robotics-core.git?subdirectory=methods&rev=f896371374e541a0773c1a7c9e1d1441df443a6a#f896371374e541a0773c1a7c9e1d1441df443a6a" }
 
 [[package]]
 name = "ruff"
