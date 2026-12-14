@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 from math import exp, floor, inf, isfinite
 
-Point = tuple[float, float]
+from .planar import Point as Point
 
 
 class OccupancyGrid:
