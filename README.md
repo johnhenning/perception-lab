@@ -27,16 +27,10 @@ Pass one sweep in beam order, with X forward and Y left. Supply the sensor
 pose **at acquisition** in a fixed frame, in metres and yaw radians. Create
 a separate tracker per sensor stream and restart after frame resets.
 
-```python
-from perception_lab import ScanTracker
+[View the example](examples/guide/ego_motion.py)
 
-tracker = ScanTracker()
-tracker.update(0, [(3, -0.1), (3, 0), (3, 0.1)])
-tracks = tracker.update(
-    100_000_000, [(2, -0.1), (2, 0), (2, 0.1)], pose=(1, 0, 0), now_ns=105_000_000
-)
-assert tracks[0].position == (3, 0)
-assert tracks[0].velocity == (0, 0)
+```sh
+uv run --locked examples/guide/ego_motion.py
 ```
 
 - Segmenter splits on gaps above 0.35 m or 1.4 times the chord between
@@ -68,14 +62,10 @@ Create one `OccupancyGrid` per fixed frame. Pass the **estimated** sensor
 position and hit coordinates in that same frame at acquisition time, in metres.
 Feed ordered sweeps, including empty sweeps, once each.
 
-```python
-from perception_lab import OccupancyGrid
+[View the example](examples/guide/occupancy.py)
 
-grid = OccupancyGrid(width=52, height=27, resolution=0.2, origin=(-0.2, -2.7), decay=0.96)
-grid.update((1.0, 0.0), [(3.1, 0.0), (4.2, 0.1)])
-assert grid.probability((2.0, 0.0)) < 0.5
-assert grid.probability((3.1, 0.0)) > 0.7
-cells = grid.occupied()  # (centre X, centre Y, probability) with p >= 0.7
+```sh
+uv run --locked examples/guide/occupancy.py
 ```
 
 The origin is the lower-left corner. The sensor must be inside. Returns beyond
@@ -91,11 +81,10 @@ heuristic, and moving objects may leave temporary traces.
 Install the optional NumPy dependency with `uv sync --locked --extra rgbd`.
 Standalone scan tracking and occupancy mapping do not require it.
 
-```python
-from perception_lab.rgbd import Intrinsics, backproject
+[View the example](examples/guide/backproject.py)
 
-camera = Intrinsics(fx=517.3, fy=516.5, cx=318.6, cy=255.3)
-cloud = backproject(depth, rgb, camera, units_per_meter=5000, stride=8, max_depth_m=5)
+```sh
+uv run --locked --extra rgbd examples/guide/backproject.py
 ```
 
 Supply registered numeric H×W optical depth and H×W×3 uint8 RGB.
