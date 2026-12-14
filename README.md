@@ -133,3 +133,24 @@ matches at most one detection within 18 cm. An absent detection costs 18 cm
 in the capped error. Extra clusters reduce precision, defined as zero with
 no detections. Exact pairs require two matches and no extra detections.
 These synthetic scores measure segmentation alone.
+
+## Selecting the C++20 implementation
+
+Import `ScanTracker` and `OccupancyGrid` from `perception_lab.native` to select
+the compiled path. The package root retains the Python reference. Building
+from source requires a C++20 compiler. The native tracker copies the numeric
+settings of a Python `Segmenter` at construction. C++ performs the segmentation,
+association, filtering and mapping, and returns the existing Python `Track`
+records. Custom Python segmentation callbacks require the Python tracker.
+
+See the [paired tests](tests/test_native.py) for sensor and map usage.
+Both implementations use the units, clocks and cell conventions above.
+Native timestamps are signed 64-bit integer nanoseconds. The native grid
+accepts point iterables and copies contiguous double XY buffers directly.
+For a standalone build use the [headers](include/perception_lab) and
+[smoke test](tests/cpp/planar.cpp).
+
+```sh
+c++ -std=c++20 -ffp-contract=off -Iinclude tests/cpp/planar.cpp -o /tmp/perception-planar
+/tmp/perception-planar
+```
