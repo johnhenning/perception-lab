@@ -61,3 +61,27 @@ Tests include deterministic ray intersections for two corridor layouts,
 sensor translation and rotation, temporary occlusion, expiration and
 invalid data. They exercise geometric behavior under known poses.
 Real-sensor accuracy and safe operation remain untested.
+
+## Incremental occupancy mapping
+
+Create one `OccupancyGrid` per fixed frame. Pass the **estimated** sensor
+position and hit coordinates in that same frame at acquisition time, in metres.
+Feed ordered sweeps, including empty sweeps, once each.
+
+```python
+from perception_lab import OccupancyGrid
+
+grid = OccupancyGrid(width=52, height=27, resolution=0.2, origin=(-0.2, -2.7), decay=0.96)
+grid.update((1.0, 0.0), [(3.1, 0.0), (4.2, 0.1)])
+assert grid.probability((2.0, 0.0)) < 0.5
+assert grid.probability((3.1, 0.0)) > 0.7
+cells = grid.occupied()  # (centre X, centre Y, probability) with p >= 0.7
+```
+
+The origin is the lower-left corner. The sensor must be inside. Returns beyond
+the grid carve free cells up to its edge. Omit missing returns. Each sweep
+multiplies previous log odds by decay, then applies at most one update per cell
+(+1 hit, −0.4 traversed, hit wins), clamped to ±4. Unseen cells start at 0.5.
+Decay is per scan, so use consistent sampling intervals. This inverse sensor
+model uses fixed weights and ignores pose uncertainty. Its probabilities are
+heuristic, and moving objects may leave temporary traces.
